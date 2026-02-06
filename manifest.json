@@ -1,0 +1,28 @@
+{
+  "name": "EPSO AD5 Prep",
+  "short_name": "EPSO Prep",
+  "description": "Offline-capable EPSO AD5 practice app (reasoning, EU knowledge, digital skills, essay timer).",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#0c2d6b",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "./icon-180.png",
+      "sizes": "180x180",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

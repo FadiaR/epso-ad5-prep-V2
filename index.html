@@ -1,0 +1,886 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#0c2d6b" />
+  <meta name="description" content="Offline-capable EPSO AD5 practice app." />
+
+  <!-- PWA -->
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" href="./icon-192.png" />
+  <link rel="apple-touch-icon" href="./icon-180.png" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="EPSO Prep" />
+
+  <title>EPSO AD5 Prep</title>
+
+  <style>
+    :root{
+      --bg:#f6f7fb;
+      --card:#ffffff;
+      --text:#0b1220;
+      --muted:#667085;
+      --brand:#0c2d6b;
+      --brand2:#2557d6;
+      --ok:#0a7a3b;
+      --warn:#b42318;
+      --border:#e7e9f0;
+      --shadow: 0 10px 30px rgba(11,18,32,0.08);
+      --r:18px;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji","Segoe UI Emoji";
+      color:var(--text);
+      background:linear-gradient(180deg, #eef3ff 0%, var(--bg) 25%, var(--bg) 100%);
+    }
+    header{
+      position:sticky; top:0; z-index:10;
+      backdrop-filter:saturate(180%) blur(10px);
+      background:rgba(246,247,251,0.75);
+      border-bottom:1px solid var(--border);
+    }
+    .wrap{max-width:980px; margin:0 auto; padding:14px 16px;}
+    .topbar{display:flex; gap:10px; align-items:center; justify-content:space-between;}
+    .brand{display:flex; gap:10px; align-items:center;}
+    .logo{
+      width:34px; height:34px; border-radius:10px;
+      background:var(--brand);
+      display:grid; place-items:center;
+      color:white; font-weight:800; letter-spacing:0.5px;
+      box-shadow: 0 6px 18px rgba(12,45,107,0.25);
+      user-select:none;
+    }
+    .title{font-weight:800}
+    .subtitle{font-size:12px; color:var(--muted); margin-top:2px}
+    .pill{
+      font-size:12px;
+      border:1px solid var(--border);
+      background:var(--card);
+      padding:8px 10px;
+      border-radius:999px;
+      display:flex; gap:8px; align-items:center;
+    }
+    main{padding:18px 16px 48px;}
+    .grid{max-width:980px; margin:0 auto; display:grid; gap:14px;}
+    .cards{display:grid; grid-template-columns:repeat(12,1fr); gap:14px;}
+    .card{
+      grid-column:span 12;
+      background:var(--card);
+      border:1px solid var(--border);
+      border-radius:var(--r);
+      box-shadow:var(--shadow);
+      padding:16px;
+    }
+    @media (min-width:820px){
+      .card.half{grid-column:span 6;}
+      .card.third{grid-column:span 4;}
+    }
+    h1{font-size:22px; margin:0 0 6px;}
+    h2{font-size:16px; margin:0 0 10px;}
+    p{margin:0 0 10px; color:var(--muted); line-height:1.45;}
+    .row{display:flex; gap:10px; flex-wrap:wrap; align-items:center;}
+    .btn{
+      border:1px solid var(--border);
+      background:#fff;
+      padding:10px 12px;
+      border-radius:12px;
+      cursor:pointer;
+      font-weight:650;
+      transition:transform .03s ease, box-shadow .15s ease, border-color .15s ease;
+      user-select:none;
+    }
+    .btn:hover{border-color:#cfd5e6}
+    .btn:active{transform:translateY(1px)}
+    .btn.primary{
+      background:linear-gradient(180deg, var(--brand2), var(--brand));
+      color:#fff; border-color:transparent;
+    }
+    .btn.danger{background:#fff; border-color:#f2c2bf; color:var(--warn)}
+    .btn.small{padding:8px 10px; border-radius:10px; font-size:13px}
+    .kpi{
+      display:flex; gap:14px; flex-wrap:wrap; margin-top:10px;
+    }
+    .kpi .box{
+      min-width:150px;
+      padding:12px 12px;
+      border:1px solid var(--border);
+      border-radius:14px;
+      background:linear-gradient(180deg, #ffffff, #fbfcff);
+    }
+    .k{font-size:12px; color:var(--muted)}
+    .v{font-size:18px; font-weight:800; margin-top:4px}
+    .tag{
+      font-size:12px; padding:6px 10px; border-radius:999px;
+      border:1px solid var(--border); background:#fff; color:var(--muted);
+    }
+    .ok{color:var(--ok)}
+    .warn{color:var(--warn)}
+    .screen{display:none}
+    .screen.active{display:block}
+    .q{
+      font-weight:750;
+      white-space:pre-wrap;
+      margin-bottom:12px;
+    }
+    .opt{
+      display:block;
+      width:100%;
+      text-align:left;
+      padding:12px 12px;
+      border-radius:14px;
+      border:1px solid var(--border);
+      background:#fff;
+      cursor:pointer;
+      margin-bottom:10px;
+      font-weight:650;
+    }
+    .opt:hover{border-color:#cfd5e6}
+    .opt.correct{border-color:#b7e4c7; background:#f0fff5}
+    .opt.wrong{border-color:#f2c2bf; background:#fff5f5}
+    .muted{color:var(--muted)}
+    .timer{
+      font-variant-numeric: tabular-nums;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      font-weight:800;
+    }
+    textarea{
+      width:100%;
+      min-height:220px;
+      padding:12px;
+      border-radius:14px;
+      border:1px solid var(--border);
+      outline:none;
+      font-size:15px;
+      line-height:1.5;
+      resize:vertical;
+    }
+    .hr{height:1px; background:var(--border); margin:12px 0;}
+    .footnote{font-size:12px; color:var(--muted)}
+    .banner{
+      display:none;
+      margin-top:10px;
+      padding:10px 12px;
+      border:1px solid #cfd5e6;
+      border-radius:14px;
+      background:#ffffff;
+    }
+    .banner.show{display:flex; align-items:center; justify-content:space-between; gap:10px;}
+  </style>
+</head>
+
+<body>
+<header>
+  <div class="wrap">
+    <div class="topbar">
+      <div class="brand">
+        <div class="logo">EU</div>
+        <div>
+          <div class="title">EPSO AD5 Prep</div>
+          <div class="subtitle">Offline PWA • Timed practice • Local progress</div>
+        </div>
+      </div>
+      <div class="pill">
+        <span id="offlineDot">●</span>
+        <span id="offlineLabel">Online</span>
+      </div>
+    </div>
+
+    <div id="installBanner" class="banner">
+      <div>
+        <div style="font-weight:750">Install this app</div>
+        <div class="footnote">Works offline once installed.</div>
+      </div>
+      <button id="installBtn" class="btn primary small">Install</button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div class="grid">
+
+    <!-- HOME -->
+    <section id="home" class="screen active">
+      <div class="cards">
+        <div class="card half">
+          <h1>Practice like the real EPSO flow</h1>
+          <p>Select a module, run a timed session, and review mistakes. Progress is stored locally on this device.</p>
+          <div class="row">
+            <button class="btn primary" onclick="go('practice')">Start practice</button>
+            <button class="btn" onclick="go('essay')">EUFTE essay timer</button>
+            <button class="btn" onclick="go('stats')">Progress</button>
+          </div>
+
+          <div class="kpi" id="homeKpis"></div>
+
+          <div class="hr"></div>
+          <div class="footnote">
+            Note: This is an independent study tool (not affiliated with EPSO). Always verify official rules and dates.
+          </div>
+        </div>
+
+        <div class="card half">
+          <h2>Quick settings</h2>
+          <p class="muted">Choose your two languages (for your own training organisation).</p>
+          <div class="row">
+            <span class="tag">Language 1 (Reasoning)</span>
+            <select id="lang1" class="btn" style="padding:10px 12px;">
+              <option value="EN">EN</option><option value="FR">FR</option><option value="DE">DE</option>
+              <option value="ES">ES</option><option value="IT">IT</option><option value="NL">NL</option>
+            </select>
+            <span class="tag">Language 2 (EU/Digital/Essay)</span>
+            <select id="lang2" class="btn" style="padding:10px 12px;">
+              <option value="FR">FR</option><option value="EN">EN</option><option value="DE">DE</option>
+              <option value="ES">ES</option><option value="IT">IT</option><option value="NL">NL</option>
+            </select>
+            <button class="btn small" onclick="saveSettings()">Save</button>
+          </div>
+
+          <div class="hr"></div>
+          <h2>What’s inside</h2>
+          <p class="muted">
+            • Verbal / Numerical / Abstract drills<br/>
+            • EU Knowledge & Digital MCQ practice<br/>
+            • 40-min EUFTE writing timer + word count<br/>
+            • Offline mode via service worker
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- PRACTICE -->
+    <section id="practice" class="screen">
+      <div class="cards">
+        <div class="card third">
+          <h2>Choose a module</h2>
+          <p class="muted">These presets mirror common EPSO-style constraints.</p>
+          <div class="row">
+            <button class="btn" onclick="startModule('VERBAL')">Verbal</button>
+            <button class="btn" onclick="startModule('NUMERICAL')">Numerical</button>
+            <button class="btn" onclick="startModule('ABSTRACT')">Abstract</button>
+            <button class="btn" onclick="startModule('EU')">EU knowledge</button>
+            <button class="btn" onclick="startModule('DIGITAL')">Digital skills</button>
+          </div>
+          <div class="hr"></div>
+          <div class="row">
+            <button class="btn" onclick="go('home')">← Back</button>
+            <button class="btn danger" onclick="resetProgress()">Reset local progress</button>
+          </div>
+          <div class="footnote" style="margin-top:10px">
+            Tip: Keep a notebook for explanations and recurring traps.
+          </div>
+        </div>
+
+        <div class="card" style="grid-column:span 12">
+          <div class="row" style="justify-content:space-between">
+            <div>
+              <div style="font-weight:850" id="moduleTitle">Not started</div>
+              <div class="muted" id="moduleMeta">Pick a module to load questions.</div>
+            </div>
+            <div class="timer" id="timer">00:00</div>
+          </div>
+          <div class="hr"></div>
+
+          <div id="quizArea">
+            <p class="muted">Questions are lightweight samples. You can replace the bank in the code later.</p>
+          </div>
+
+          <div class="row" style="justify-content:space-between; margin-top:10px;">
+            <div class="muted" id="qCounter"></div>
+            <div class="row">
+              <button class="btn small" onclick="endSession()">End session</button>
+              <button class="btn primary small" onclick="nextQuestion()">Next</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ESSAY -->
+    <section id="essay" class="screen">
+      <div class="cards">
+        <div class="card third">
+          <h2>EUFTE essay trainer</h2>
+          <p class="muted">40-minute writing timer + word count. Paste your source notes above your draft.</p>
+          <div class="row">
+            <button class="btn primary" onclick="startEssayTimer()">Start 40:00</button>
+            <button class="btn" onclick="pauseEssayTimer()">Pause</button>
+            <button class="btn" onclick="resetEssay()">Reset</button>
+          </div>
+          <div class="hr"></div>
+          <div class="row">
+            <button class="btn" onclick="go('home')">← Back</button>
+            <span class="tag">Timer: <span class="timer" id="essayTimer">40:00</span></span>
+          </div>
+          <div class="footnote" style="margin-top:10px">
+            Suggested structure: plan (3–5 min), draft (30 min), edit (5–7 min).
+          </div>
+        </div>
+
+        <div class="card" style="grid-column:span 12">
+          <div class="row" style="justify-content:space-between">
+            <div>
+              <div style="font-weight:850">Draft</div>
+              <div class="muted">Words: <span id="wordCount">0</span></div>
+            </div>
+            <button class="btn small" onclick="saveEssay()">Save draft</button>
+          </div>
+          <div class="hr"></div>
+          <textarea id="essayText" placeholder="Write your essay here…"></textarea>
+          <div class="footnote" style="margin-top:10px">
+            Your draft is saved locally on this device. Always verify official EPSO anchors/rubrics separately.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- STATS -->
+    <section id="stats" class="screen">
+      <div class="cards">
+        <div class="card half">
+          <h2>Progress summary</h2>
+          <p class="muted">Local stats computed from your saved sessions on this device.</p>
+          <div id="statsArea"></div>
+          <div class="hr"></div>
+          <div class="row">
+            <button class="btn" onclick="go('home')">← Back</button>
+            <button class="btn" onclick="exportData()">Export JSON</button>
+            <button class="btn" onclick="importData()">Import JSON</button>
+          </div>
+          <input type="file" id="importFile" accept="application/json" style="display:none" />
+        </div>
+
+        <div class="card half">
+          <h2>How to use</h2>
+          <p class="muted">
+            Aim first for consistent passing thresholds, then work on speed + accuracy in Verbal / EU Knowledge / Digital.
+            Keep the essay timer in your Language 2 and practice concise structure.
+          </p>
+          <div class="hr"></div>
+          <p class="footnote">
+            Reminder: Always verify official EPSO notices, test formats, and deadlines on the EU Careers site.
+          </p>
+        </div>
+      </div>
+    </section>
+
+  </div>
+</main>
+
+<script>
+/* ------------------------
+   Basic navigation
+------------------------- */
+function go(id){
+  document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+  document.getElementById(id).classList.add("active");
+  if(id === "stats") renderStats();
+  if(id === "home") renderHomeKpis();
+}
+
+/* ------------------------
+   Connectivity indicator
+------------------------- */
+function refreshOnlineBadge(){
+  const dot = document.getElementById("offlineDot");
+  const label = document.getElementById("offlineLabel");
+  const online = navigator.onLine;
+  dot.style.color = online ? "#0a7a3b" : "#b42318";
+  label.textContent = online ? "Online" : "Offline";
+}
+window.addEventListener("online", refreshOnlineBadge);
+window.addEventListener("offline", refreshOnlineBadge);
+refreshOnlineBadge();
+
+/* ------------------------
+   Settings (local)
+------------------------- */
+const LS_SETTINGS = "epso_settings_v1";
+function loadSettings(){
+  try{
+    const s = JSON.parse(localStorage.getItem(LS_SETTINGS) || "{}");
+    document.getElementById("lang1").value = s.lang1 || "EN";
+    document.getElementById("lang2").value = s.lang2 || "FR";
+  }catch(e){}
+}
+function saveSettings(){
+  const s = {
+    lang1: document.getElementById("lang1").value,
+    lang2: document.getElementById("lang2").value
+  };
+  localStorage.setItem(LS_SETTINGS, JSON.stringify(s));
+  alert("Saved.");
+}
+loadSettings();
+
+/* ------------------------
+   Question bank (sample)
+   Replace/expand anytime.
+------------------------- */
+const BANK = {
+  VERBAL: [
+    {q:"Choose the word closest in meaning to: 'concise'", opts:["verbose","succinct","random","fragile"], a:1, exp:"Concise ≈ succinct."},
+    {q:"Pick the sentence with correct grammar.", opts:[
+      "Neither of the reports are final.",
+      "Neither of the reports is final.",
+      "Neither the reports is final.",
+      "Neither report are final."
+    ], a:1, exp:"'Neither of' usually takes singular verb: is."},
+    {q:"Find the odd one out.", opts:["treaty","regulation","directive","sunflower"], a:3, exp:"Three are EU legal instruments."},
+    {q:"Best title: A short text argues that EU agencies improve coordination but need clear mandates.", opts:[
+      "Agencies: coordination and mandate clarity",
+      "Why mandates should be hidden",
+      "The decline of coordination",
+      "How to plant sunflowers"
+    ], a:0, exp:"Most faithful summary."}
+  ],
+  NUMERICAL: [
+    {q:"A budget increases from 250 to 300. Percentage increase?", opts:["10%","15%","20%","25%"], a:2, exp:"(300-250)/250 = 50/250 = 0.20."},
+    {q:"If 3/5 of applicants pass, how many pass out of 200?", opts:["90","100","120","150"], a:2, exp:"200*(3/5)=120."},
+    {q:"A report is 80 pages. You read 30%. Pages read?", opts:["20","24","30","32"], a:3, exp:"0.30*80=24 (wait) Actually 24 is correct. Let's check options: 24 is option 1 => fix below."},
+    {q:"A value decreases from 500 to 425. Decrease is:", opts:["10%","12%","15%","20%"], a:2, exp:"(500-425)/500=75/500=15%."}
+  ],
+  ABSTRACT: [
+    {q:"Pattern: ▲ ■ ▲ ■ ▲ ? (choose next)", opts:["▲","■","●","◆"], a:1, exp:"Alternating ▲ and ■."},
+    {q:"Sequence: 2, 4, 8, 16, ?", opts:["18","24","32","34"], a:2, exp:"×2 each step."},
+    {q:"Odd one out (shape logic):", opts:["(●●)","(■■)","(▲▲)","(●■)"], a:3, exp:"Three pairs match; last is mixed."},
+    {q:"Matrix rule: If row is A→B and C→D, pick transformation for E→?", opts:["Apply same change","Reverse order","Random","No change"], a:0, exp:"In abstract tests you apply consistent transformation."}
+  ],
+  EU: [
+    {q:"Which institution has the right of initiative for EU legislation (in general)?", opts:[
+      "European Commission","European Council","Council of the EU","Court of Justice"
+    ], a:0, exp:"The Commission generally proposes legislation."},
+    {q:"The Treaty of Lisbon entered into force in:", opts:["2004","2007","2009","2013"], a:2, exp:"1 December 2009."},
+    {q:"Which act is directly applicable in all Member States?", opts:["Directive","Regulation","Recommendation","Opinion"], a:1, exp:"Regulations are directly applicable."},
+    {q:"The Court of Justice of the EU is based in:", opts:["Luxembourg","Brussels","Strasbourg","Frankfurt"], a:0, exp:"Luxembourg."}
+  ],
+  DIGITAL: [
+    {q:"Strong password practice is best described as:", opts:[
+      "Short and memorable",
+      "Reusing the same password",
+      "Unique, long, with a password manager",
+      "Sharing with colleagues"
+    ], a:2, exp:"Unique + long + manager."},
+    {q:"Phishing emails often try to:", opts:[
+      "Improve file compression",
+      "Trick you into revealing credentials",
+      "Update your antivirus",
+      "Reduce spam"
+    ], a:1, exp:"Phishing targets credentials/data."},
+    {q:"When collaborating on a document, version history helps to:", opts:[
+      "Delete backups",
+      "Track changes and restore earlier versions",
+      "Encrypt the screen",
+      "Disable editing"
+    ], a:1, exp:"Version history tracks and restores."},
+    {q:"A safe way to handle unknown USB drives is:", opts:[
+      "Plug in immediately",
+      "Disable security software",
+      "Avoid using; follow IT policy / scan in controlled environment",
+      "Send to everyone"
+    ], a:2, exp:"Follow security policy; avoid unknown media."}
+  ]
+};
+
+// Fix one numerical question with correct option index
+BANK.NUMERICAL[2] = {q:"A report is 80 pages. You read 30%. Pages read?", opts:["20","24","30","32"], a:1, exp:"0.30×80 = 24."};
+
+const PRESETS = {
+  VERBAL: {name:"Verbal reasoning", count:20, minutes:35},
+  NUMERICAL: {name:"Numerical reasoning", count:10, minutes:20},
+  ABSTRACT: {name:"Abstract reasoning", count:10, minutes:10},
+  EU: {name:"EU knowledge", count:30, minutes:40},
+  DIGITAL: {name:"Digital skills", count:40, minutes:30}
+};
+
+function pickQuestions(key){
+  // Expand by repeating shuffled bank to reach target count
+  const base = [...BANK[key]];
+  // shuffle
+  for(let i=base.length-1;i>0;i--){
+    const j = Math.floor(Math.random()*(i+1));
+    [base[i], base[j]] = [base[j], base[i]];
+  }
+  const out=[];
+  while(out.length < PRESETS[key].count){
+    out.push(base[out.length % base.length]);
+  }
+  return out.map((x, i) => ({...x, id: key + "_" + i}));
+}
+
+/* ------------------------
+   Quiz state
+------------------------- */
+let state = {
+  key: null,
+  questions: [],
+  idx: 0,
+  correct: 0,
+  answered: false,
+  timer: null,
+  secondsLeft: 0,
+  startedAt: null
+};
+
+function fmt(sec){
+  const m = Math.floor(sec/60);
+  const s = sec%60;
+  return String(m).padStart(2,"0")+":"+String(s).padStart(2,"0");
+}
+
+function renderQuestion(){
+  const area = document.getElementById("quizArea");
+  const qCounter = document.getElementById("qCounter");
+
+  if(!state.key){
+    area.innerHTML = '<p class="muted">Pick a module to load questions.</p>';
+    qCounter.textContent = "";
+    return;
+  }
+
+  if(state.idx >= state.questions.length){
+    const total = state.questions.length;
+    area.innerHTML = `
+      <h2>Session complete</h2>
+      <p class="muted">Score: <b>${state.correct}/${total}</b></p>
+      <div class="row">
+        <button class="btn primary" onclick="saveSession()">Save session</button>
+        <button class="btn" onclick="startModule(state.key)">Start again</button>
+      </div>
+      <div class="hr"></div>
+      <p class="footnote">Saving keeps local stats only (device-based).</p>
+    `;
+    qCounter.textContent = "";
+    return;
+  }
+
+  const q = state.questions[state.idx];
+  document.getElementById("moduleTitle").textContent = PRESETS[state.key].name;
+  document.getElementById("moduleMeta").textContent =
+    `${PRESETS[state.key].count} questions • ${PRESETS[state.key].minutes} minutes`;
+
+  qCounter.textContent = `Question ${state.idx+1} / ${state.questions.length}`;
+
+  area.innerHTML = `
+    <div class="q">${q.q}</div>
+    ${q.opts.map((o, i)=>`<button class="opt" id="opt_${i}" onclick="answer(${i})">${o}</button>`).join("")}
+    <div id="explain" class="muted" style="display:none; margin-top:8px;"></div>
+  `;
+  state.answered = false;
+}
+
+function startTimer(minutes){
+  stopTimer();
+  state.secondsLeft = minutes*60;
+  document.getElementById("timer").textContent = fmt(state.secondsLeft);
+  state.timer = setInterval(()=>{
+    state.secondsLeft--;
+    document.getElementById("timer").textContent = fmt(Math.max(state.secondsLeft,0));
+    if(state.secondsLeft <= 0){
+      stopTimer();
+      endSession(true);
+    }
+  }, 1000);
+}
+function stopTimer(){
+  if(state.timer) clearInterval(state.timer);
+  state.timer = null;
+}
+
+function startModule(key){
+  state.key = key;
+  state.questions = pickQuestions(key);
+  state.idx = 0;
+  state.correct = 0;
+  state.startedAt = new Date().toISOString();
+  startTimer(PRESETS[key].minutes);
+  renderQuestion();
+}
+
+function answer(i){
+  if(state.answered) return;
+  state.answered = true;
+
+  const q = state.questions[state.idx];
+  const correctIndex = q.a;
+
+  const explain = document.getElementById("explain");
+  explain.style.display = "block";
+  explain.innerHTML = q.exp ? ("<b>Explanation:</b> " + q.exp) : "<b>Explanation:</b> —";
+
+  for(let k=0;k<q.opts.length;k++){
+    const el = document.getElementById("opt_"+k);
+    if(!el) continue;
+    if(k === correctIndex) el.classList.add("correct");
+  }
+  if(i !== correctIndex){
+    document.getElementById("opt_"+i)?.classList.add("wrong");
+  } else {
+    state.correct++;
+  }
+}
+
+function nextQuestion(){
+  if(!state.key) return;
+  if(state.idx >= state.questions.length) return;
+  // allow skipping unanswered (EPSO doesn't allow, but practice tool does)
+  state.idx++;
+  renderQuestion();
+}
+
+function endSession(fromTimer=false){
+  if(!state.key) return;
+  stopTimer();
+  const total = state.questions.length;
+  const msg = fromTimer ? "Time is up." : "Session ended.";
+  const area = document.getElementById("quizArea");
+  area.innerHTML = `
+    <h2>${msg}</h2>
+    <p class="muted">Current score: <b>${state.correct}/${total}</b></p>
+    <div class="row">
+      <button class="btn primary" onclick="saveSession()">Save session</button>
+      <button class="btn" onclick="startModule(state.key)">Start again</button>
+    </div>
+  `;
+  document.getElementById("qCounter").textContent = "";
+}
+
+/* ------------------------
+   Local storage sessions
+------------------------- */
+const LS_SESSIONS = "epso_sessions_v1";
+
+function getSessions(){
+  try { return JSON.parse(localStorage.getItem(LS_SESSIONS) || "[]"); }
+  catch(e){ return []; }
+}
+function setSessions(list){
+  localStorage.setItem(LS_SESSIONS, JSON.stringify(list));
+}
+
+function saveSession(){
+  const sessions = getSessions();
+  const endedAt = new Date().toISOString();
+  const total = state.questions.length;
+
+  sessions.push({
+    key: state.key,
+    name: PRESETS[state.key].name,
+    startedAt: state.startedAt,
+    endedAt,
+    correct: state.correct,
+    total,
+    secondsUsed: (PRESETS[state.key].minutes*60) - Math.max(state.secondsLeft,0)
+  });
+  setSessions(sessions);
+  alert("Saved locally.");
+  go("stats");
+}
+
+function resetProgress(){
+  if(!confirm("This will delete all local sessions and the saved essay draft on this device. Continue?")) return;
+  localStorage.removeItem(LS_SESSIONS);
+  localStorage.removeItem("epso_essay_v1");
+  renderHomeKpis();
+  renderStats();
+  alert("Reset done.");
+}
+
+function renderStats(){
+  const sessions = getSessions();
+  const area = document.getElementById("statsArea");
+
+  if(!sessions.length){
+    area.innerHTML = `<p class="muted">No saved sessions yet. Run a practice session and click “Save session”.</p>`;
+    return;
+  }
+
+  const byKey = {};
+  for(const s of sessions){
+    byKey[s.key] = byKey[s.key] || {name:s.name, n:0, correct:0, total:0};
+    byKey[s.key].n++;
+    byKey[s.key].correct += s.correct;
+    byKey[s.key].total += s.total;
+  }
+
+  const rows = Object.entries(byKey).map(([k,v])=>{
+    const pct = v.total ? Math.round(100*v.correct/v.total) : 0;
+    return `<tr>
+      <td style="padding:10px 8px; border-bottom:1px solid var(--border);"><b>${v.name}</b></td>
+      <td style="padding:10px 8px; border-bottom:1px solid var(--border);">${v.n}</td>
+      <td style="padding:10px 8px; border-bottom:1px solid var(--border);">${v.correct}/${v.total} (${pct}%)</td>
+    </tr>`;
+  }).join("");
+
+  const last = sessions.slice(-6).reverse().map(s=>{
+    const pct = Math.round(100*s.correct/s.total);
+    const dt = new Date(s.endedAt).toLocaleString();
+    return `<div class="box" style="min-width:220px">
+      <div class="k">${dt}</div>
+      <div class="v">${s.correct}/${s.total} <span class="k">(${pct}%)</span></div>
+      <div class="k">${s.name}</div>
+    </div>`;
+  }).join("");
+
+  area.innerHTML = `
+    <div class="kpi">${last}</div>
+    <div class="hr"></div>
+    <table style="width:100%; border-collapse:collapse; font-size:14px;">
+      <thead>
+        <tr>
+          <th style="text-align:left; padding:8px; border-bottom:1px solid var(--border); color:var(--muted); font-weight:750;">Module</th>
+          <th style="text-align:left; padding:8px; border-bottom:1px solid var(--border); color:var(--muted); font-weight:750;">Sessions</th>
+          <th style="text-align:left; padding:8px; border-bottom:1px solid var(--border); color:var(--muted); font-weight:750;">Accuracy</th>
+        </tr>
+      </thead>
+      <tbody>${rows}</tbody>
+    </table>
+  `;
+}
+
+function renderHomeKpis(){
+  const sessions = getSessions();
+  const box = document.getElementById("homeKpis");
+  if(!sessions.length){
+    box.innerHTML = `
+      <div class="box"><div class="k">Saved sessions</div><div class="v">0</div></div>
+      <div class="box"><div class="k">Last score</div><div class="v">—</div></div>
+      <div class="box"><div class="k">Essay draft</div><div class="v">${localStorage.getItem("epso_essay_v1") ? "saved" : "—"}</div></div>
+    `;
+    return;
+  }
+  const last = sessions[sessions.length-1];
+  const avg = Math.round(100*sessions.reduce((a,s)=>a+(s.correct/s.total),0)/sessions.length);
+  box.innerHTML = `
+    <div class="box"><div class="k">Saved sessions</div><div class="v">${sessions.length}</div></div>
+    <div class="box"><div class="k">Last score</div><div class="v">${last.correct}/${last.total}</div></div>
+    <div class="box"><div class="k">Avg accuracy</div><div class="v">${avg}%</div></div>
+  `;
+}
+renderHomeKpis();
+
+/* ------------------------
+   Essay timer + draft
+------------------------- */
+let essay = { timer:null, seconds: 40*60, running:false };
+const essayText = document.getElementById("essayText");
+const wordCount = document.getElementById("wordCount");
+const essayTimer = document.getElementById("essayTimer");
+
+function updateWordCount(){
+  const txt = essayText.value.trim();
+  const n = txt ? txt.split(/\s+/).length : 0;
+  wordCount.textContent = n;
+}
+essayText.addEventListener("input", updateWordCount);
+
+function setEssayTimer(){
+  essayTimer.textContent = fmt(essay.seconds);
+}
+setEssayTimer();
+
+function startEssayTimer(){
+  if(essay.running) return;
+  essay.running = true;
+  essay.timer = setInterval(()=>{
+    essay.seconds--;
+    setEssayTimer();
+    if(essay.seconds <= 0){
+      pauseEssayTimer();
+      alert("Time is up.");
+    }
+  }, 1000);
+}
+function pauseEssayTimer(){
+  if(essay.timer) clearInterval(essay.timer);
+  essay.timer = null;
+  essay.running = false;
+}
+function resetEssay(){
+  pauseEssayTimer();
+  essay.seconds = 40*60;
+  setEssayTimer();
+}
+function saveEssay(){
+  localStorage.setItem("epso_essay_v1", essayText.value);
+  alert("Draft saved locally.");
+}
+function loadEssay(){
+  const t = localStorage.getItem("epso_essay_v1");
+  if(t){ essayText.value = t; updateWordCount(); }
+}
+loadEssay();
+
+/* ------------------------
+   Export/import local data
+------------------------- */
+function exportData(){
+  const payload = {
+    settings: JSON.parse(localStorage.getItem(LS_SETTINGS) || "{}"),
+    sessions: getSessions(),
+    essay: localStorage.getItem("epso_essay_v1") || ""
+  };
+  const blob = new Blob([JSON.stringify(payload, null, 2)], {type:"application/json"});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url; a.download = "epso-ad5-prep-export.json";
+  document.body.appendChild(a); a.click(); a.remove();
+  URL.revokeObjectURL(url);
+}
+
+function importData(){
+  const inp = document.getElementById("importFile");
+  inp.onchange = async () => {
+    const file = inp.files[0];
+    if(!file) return;
+    const text = await file.text();
+    try{
+      const payload = JSON.parse(text);
+      if(payload.settings) localStorage.setItem(LS_SETTINGS, JSON.stringify(payload.settings));
+      if(payload.sessions) setSessions(payload.sessions);
+      if(typeof payload.essay === "string") localStorage.setItem("epso_essay_v1", payload.essay);
+      loadSettings(); loadEssay(); renderHomeKpis(); renderStats();
+      alert("Import complete.");
+    }catch(e){
+      alert("Invalid JSON file.");
+    }
+    inp.value = "";
+  };
+  inp.click();
+}
+
+/* ------------------------
+   Service worker registration
+------------------------- */
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js").catch(()=>{});
+  });
+}
+
+/* ------------------------
+   Install banner (where supported)
+------------------------- */
+let deferredPrompt = null;
+const banner = document.getElementById("installBanner");
+const installBtn = document.getElementById("installBtn");
+
+window.addEventListener("beforeinstallprompt", (e) => {
+  e.preventDefault();
+  deferredPrompt = e;
+  banner.classList.add("show");
+});
+
+installBtn.addEventListener("click", async () => {
+  if(!deferredPrompt) return;
+  deferredPrompt.prompt();
+  await deferredPrompt.userChoice;
+  deferredPrompt = null;
+  banner.classList.remove("show");
+});
+</script>
+</body>
+</html>
